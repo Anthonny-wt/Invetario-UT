@@ -12,6 +12,7 @@ export default function EquiposTable() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [activeFilter, setActiveFilter] = useState('TODOS');
 
     // Modal states
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,11 +60,15 @@ export default function EquiposTable() {
         fetchEquipos(); // Refresh list
     };
 
-    const filteredEquipos = equipos.filter(equipo =>
-        Object.values(equipo).some(val =>
+    const filteredEquipos = equipos.filter(equipo => {
+        const matchesSearch = Object.values(equipo).some(val =>
             String(val).toLowerCase().includes(searchTerm.toLowerCase())
-        )
-    );
+        );
+        const matchesFilter = activeFilter === 'TODOS' ||
+            (equipo.marca && equipo.marca.toLowerCase().includes(activeFilter.toLowerCase()));
+
+        return matchesSearch && matchesFilter;
+    });
 
     const getIcon = (type: string) => {
         const lower = type?.toLowerCase() || '';
@@ -77,6 +82,21 @@ export default function EquiposTable() {
             <div className="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
                 <div className="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center flex-wrap gap-4">
                     <h2 className="text-xl font-bold text-slate-900 dark:text-white">Inventario de Equipos</h2>
+
+                    <div className="flex gap-2">
+                        {['TODOS', 'DELL', 'HP', 'WATEC'].map((brand) => (
+                            <button
+                                key={brand}
+                                onClick={() => setActiveFilter(brand)}
+                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeFilter === brand
+                                        ? 'bg-blue-600 text-white shadow-sm'
+                                        : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700'
+                                    }`}
+                            >
+                                {brand === 'TODOS' ? 'Todos' : brand}
+                            </button>
+                        ))}
+                    </div>
 
                     <div className="flex gap-4">
                         <div className="relative">
